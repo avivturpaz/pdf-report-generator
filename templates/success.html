@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payment Successful — PDF Report Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center px-4">
+
+  <div class="bg-white rounded-2xl shadow-lg p-10 max-w-md w-full text-center space-y-6">
+    <div class="text-6xl">✅</div>
+    <h1 class="text-2xl font-bold text-gray-800">Payment Successful!</h1>
+    <p class="text-gray-500">Your professional PDF report is ready to download.</p>
+
+    {% if report_id %}
+    <a href="/download/{{ report_id }}"
+      class="block w-full bg-[#1e3a5f] text-white text-lg font-semibold py-3 rounded-xl hover:bg-[#162d4a] transition shadow-md">
+      ⬇ Download PDF
+    </a>
+    {% else %}
+    <p class="text-red-500 text-sm">Report not found. Please contact support.</p>
+    {% endif %}
+
+    <a href="/" class="block text-sm text-gray-400 hover:text-gray-600">← Generate another report</a>
+  </div>
+
+</body>
+</html>

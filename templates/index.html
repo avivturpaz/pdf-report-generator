@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PDF Report Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-[#1e3a5f] text-white py-10 text-center shadow-md">
+    <h1 class="text-4xl font-bold tracking-tight">PDF Report Generator</h1>
+    <p class="mt-2 text-blue-200 text-lg">Enter your data, download a professional PDF instantly</p>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-10">
+
+    <!-- Pricing badge -->
+    <div class="text-center mb-8">
+      <span class="inline-block bg-blue-100 text-blue-800 text-sm font-semibold px-4 py-1 rounded-full">
+        One-time payment &bull; Instant download &bull; Professional layout
+      </span>
+    </div>
+
+    <form action="/save-report" method="POST" id="reportForm" class="bg-white rounded-2xl shadow-lg p-8 space-y-6">
+
+      <!-- Report Details -->
+      <div>
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Report Details</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Report Title *</label>
+            <input type="text" name="title" required placeholder="Q1 2026 Performance Review"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Author Name *</label>
+            <input type="text" name="author" required placeholder="Jane Smith"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Company / Organization</label>
+            <input type="text" name="company" placeholder="Acme Corp"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-gray-200"/>
+
+      <!-- Sections -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold text-gray-800">Report Sections</h2>
+          <button type="button" id="addSection"
+            class="text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-3 py-1.5 hover:bg-blue-100 transition">
+            + Add Section
+          </button>
+        </div>
+
+        <div id="sections" class="space-y-5">
+
+          <!-- Section 1 (default) -->
+          <div class="section-block bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Section 1</span>
+              <button type="button" class="remove-section text-red-400 hover:text-red-600 text-xs hidden">Remove</button>
+            </div>
+            <input type="text" name="section_title" placeholder="Executive Summary"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"/>
+            <textarea name="section_content" rows="4" placeholder="Write your section content here..."
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-y"></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="pt-2">
+        <button type="submit"
+          class="w-full bg-[#1e3a5f] text-white text-lg font-semibold py-3 rounded-xl hover:bg-[#162d4a] transition shadow-md">
+          Generate &amp; Pay →
+        </button>
+        <p class="text-center text-xs text-gray-400 mt-2">Secure checkout via Paddle</p>
+      </div>
+
+    </form>
+
+    <!-- Features -->
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+      <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-3xl mb-2">📄</div>
+        <h3 class="font-semibold text-gray-700">Professional Layout</h3>
+        <p class="text-sm text-gray-500 mt-1">Clean, structured PDF with headers, sections, and branding</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-3xl mb-2">⚡</div>
+        <h3 class="font-semibold text-gray-700">Instant Download</h3>
+        <p class="text-sm text-gray-500 mt-1">Your PDF is ready immediately after payment</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <div class="text-3xl mb-2">🔒</div>
+        <h3 class="font-semibold text-gray-700">Secure Payment</h3>
+        <p class="text-sm text-gray-500 mt-1">Powered by Paddle — trusted by thousands of businesses</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let sectionCount = 1;
+
+    document.getElementById('addSection').addEventListener('click', () => {
+      sectionCount++;
+      const div = document.createElement('div');
+      div.className = 'section-block bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3';
+      div.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-gray-600 uppercase tracking-wide">Section ${sectionCount}</span>
+          <button type="button" class="remove-section text-red-400 hover:text-red-600 text-xs">Remove</button>
+        </div>
+        <input type="text" name="section_title" placeholder="Section Title"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"/>
+        <textarea name="section_content" rows="4" placeholder="Write your section content here..."
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-y"></textarea>
+      `;
+      document.getElementById('sections').appendChild(div);
+      updateRemoveButtons();
+    });
+
+    document.getElementById('sections').addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-section')) {
+        e.target.closest('.section-block').remove();
+        updateSectionNumbers();
+        updateRemoveButtons();
+      }
+    });
+
+    function updateRemoveButtons() {
+      const blocks = document.querySelectorAll('.section-block');
+      blocks.forEach((b, i) => {
+        const btn = b.querySelector('.remove-section');
+        btn.classList.toggle('hidden', blocks.length === 1);
+      });
+    }
+
+    function updateSectionNumbers() {
+      document.querySelectorAll('.section-block').forEach((b, i) => {
+        b.querySelector('span').textContent = `Section ${i + 1}`;
+      });
+      sectionCount = document.querySelectorAll('.section-block').length;
+    }
+  </script>
+
+</body>
+</html>

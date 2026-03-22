@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout — PDF Report Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center px-4">
+
+  <div class="bg-white rounded-2xl shadow-lg p-10 max-w-md w-full text-center space-y-6">
+    <div class="text-5xl">📄</div>
+    <h1 class="text-2xl font-bold text-gray-800">Your report is ready!</h1>
+    <p class="text-gray-500">Complete your purchase to download the professional PDF.</p>
+
+    <div class="bg-blue-50 rounded-xl p-4 text-left space-y-2">
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Product</span>
+        <span class="font-medium text-gray-800">PDF Report</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Format</span>
+        <span class="font-medium text-gray-800">PDF (A4, professional layout)</span>
+      </div>
+      <div class="flex justify-between text-sm">
+        <span class="text-gray-600">Delivery</span>
+        <span class="font-medium text-gray-800">Instant download</span>
+      </div>
+    </div>
+
+    <button id="payBtn"
+      class="w-full bg-[#1e3a5f] text-white text-lg font-semibold py-3 rounded-xl hover:bg-[#162d4a] transition shadow-md">
+      Pay &amp; Download PDF
+    </button>
+
+    <a href="/" class="block text-sm text-gray-400 hover:text-gray-600">← Edit report</a>
+  </div>
+
+  <script>
+    const SANDBOX = {{ 'true' if paddle_sandbox else 'false' }};
+    const PRICE_ID = "{{ paddle_price_id }}";
+    const REPORT_ID = {{ report_id }};
+
+    if (SANDBOX) {
+      Paddle.Environment.set('sandbox');
+    }
+    Paddle.Initialize({ token: "{{ paddle_price_id }}" });
+
+    document.getElementById('payBtn').addEventListener('click', () => {
+      Paddle.Checkout.open({
+        items: [{ priceId: PRICE_ID, quantity: 1 }],
+        successUrl: window.location.origin + '/success',
+        settings: {
+          successUrl: window.location.origin + '/success',
+        },
+        customData: { report_id: REPORT_ID },
+        events: {
+          onPaymentSuccess: async (data) => {
+            await fetch('/payment-complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ report_id: REPORT_ID })
+            });
+            window.location.href = '/success';
+          }
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
